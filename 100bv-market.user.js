@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         100B VTubers 市场自动领包
 // @namespace    local.100bv.market
-// @version      1.1.0
+// @version      1.1.1
 // @description  主页开包时也能自动领包。每 5 分钟检查一次，显示实时倒计时，支持暂停。
 // @match        https://laplace.live/100bv*
 // @run-at       document-idle
@@ -111,7 +111,9 @@
           if (inGame(doc) && market(doc)) return doc;
           continue;
         }
-        const nav = [...doc.querySelectorAll('main nav button')].find(b => compact(b) === '市场');
+        // 有包可领时，按钮内的 <small> 数字角标会让 innerText 变成“市场\n1”。
+        const nav = [...doc.querySelectorAll('main nav button')]
+          .find(b => /^市场(?:\d+\+?)?$/.test(compact(b)));
         if (nav && !nav.disabled && nav.getAttribute('aria-current') !== 'page' &&
             Date.now() - lastNav >= 3000) {
           lastNav = Date.now();
